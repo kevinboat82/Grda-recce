@@ -1,31 +1,64 @@
 "use client";
 
+import { useState } from "react";
 import { CORRIDOR_SEGMENTS, CORRIDOR_TOTAL_KM, CORRIDOR_WAYPOINTS, MISSION } from "@/data/corridorData";
 import { FIELD_GROUPS, DEFAULT_TEAM } from "@/data/fieldGroups";
+import { printElement } from "@/lib/print";
 
 const APP_URL = "https://grda-recce.vercel.app";
 const QR_URL = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&margin=8&data=${encodeURIComponent(APP_URL)}`;
 
 export default function FieldCardPage() {
+  const [hint, setHint] = useState<string | null>(null);
+
+  const handlePrint = () => {
+    try {
+      printElement("#field-card-print", "Western Corridor Field Card");
+      setHint("Print dialog should open — choose Save as PDF if needed.");
+    } catch {
+      try {
+        window.print();
+        setHint("Using browser print…");
+      } catch {
+        setHint("Print blocked — press ⌘P (Mac) or Ctrl+P (Windows).");
+      }
+    }
+    setTimeout(() => setHint(null), 5000);
+  };
+
   return (
     <div className="min-h-dvh bg-slate-100 text-slate-900">
-      <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 px-4 py-3 print:hidden">
+      <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-3 px-4 py-3 print:hidden">
         <div>
           <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-emerald-800">
             GRDA · Ghana Army · RVNL
           </p>
           <h1 className="text-lg font-bold tracking-tight">Field Card</h1>
         </div>
-        <button
-          type="button"
-          onClick={() => window.print()}
-          className="rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-bold text-white"
-        >
-          Print / Save PDF
-        </button>
+        <div className="flex flex-col items-end gap-1">
+          <button
+            type="button"
+            onClick={handlePrint}
+            className="rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-bold text-white active:scale-[0.98]"
+          >
+            Print / Save PDF
+          </button>
+          <p className="text-[10px] font-medium text-slate-500">
+            Or press ⌘P / Ctrl+P
+          </p>
+        </div>
       </div>
 
-      <article className="field-card mx-auto max-w-3xl bg-white px-5 py-6 shadow-sm print:max-w-none print:shadow-none">
+      {hint && (
+        <p className="mx-auto mb-2 max-w-3xl px-4 text-center text-xs font-semibold text-emerald-800 print:hidden">
+          {hint}
+        </p>
+      )}
+
+      <article
+        id="field-card-print"
+        className="field-card mx-auto max-w-3xl bg-white px-5 py-6 shadow-sm print:max-w-none print:shadow-none"
+      >
         <header className="border-b-2 border-slate-900 pb-3">
           <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-emerald-800">
             GRDA · 48 Engineer Regiment · RVNL
@@ -176,7 +209,6 @@ export default function FieldCardPage() {
           Offline-first PWA · Data stays on device until export · Print one card per vehicle
         </footer>
       </article>
-
     </div>
   );
 }
