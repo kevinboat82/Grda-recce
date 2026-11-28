@@ -1,36 +1,50 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# GRDA Western Corridor Field Recce
 
-## Getting Started
+Offline-first Progressive Web App for the joint **GRDA · Ghana Army (48 Engineer Regiment) · RVNL** Western Corridor route reconnaissance and way-clearance operation (**1–4 December 2026**, Takoradi → Nyinahyin, ~268 km).
 
-First, run the development server:
+## Stack
+
+- Next.js 15 (App Router) + TypeScript (strict)
+- Tailwind CSS + Lucide icons
+- Leaflet / react-leaflet + Turf.js
+- Dexie (IndexedDB) offline persistence
+- Serwist service worker (PWA)
+- Optional Firebase sync
+- Papa Parse CSV + GeoJSON export
+
+## Quick start
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000). Install to home screen on Android/iOS for field use.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Production build:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run build
+npm start
+```
 
-## Learn More
+## Modules
 
-To learn more about Next.js, take a look at the following resources:
+| Tab | Route | Purpose |
+| --- | --- | --- |
+| Corridor Map | `/` | Live GPS, chainage HUD, corridor polyline, drop pin, offline tile cache |
+| Field Log | `/log` | Quick-capture observations, filters, photo compression |
+| 4-Day Ops | `/ops` | Itinerary, tri-service roster, pre-deployment checklist |
+| Briefing | `/export` | SitRep metrics, CSV / GeoJSON / WhatsApp / print PDF |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Offline behaviour
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- All observations, itinerary, roster, and checklist live in IndexedDB via Dexie.
+- Service worker precaches the app shell; map tiles cache on demand and via **Cache Map Area Offline**.
+- Firebase sync is optional — set `NEXT_PUBLIC_FIREBASE_*` in `.env.local` (see `.env.example`).
 
-## Deploy on Vercel
+## Field notes
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Grant location permission for high-accuracy GPS / chainage.
+- Pre-cache tiles over hotel Wi‑Fi before entering no-coverage sectors.
+- Exports work with zero connectivity from local data.
