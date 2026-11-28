@@ -140,3 +140,51 @@ export const ACTION_CHIPS = [
   "Geotech Borehole",
   "Security Escort Required",
 ] as const;
+
+/** Right-of-way / land acquisition status along the corridor. */
+export type AcquisitionStatus =
+  | "Acquired"
+  | "Not Acquired"
+  | "Partial"
+  | "Under Negotiation";
+
+export type ClearanceStatus =
+  | "Cleared"
+  | "Not Cleared"
+  | "In Progress"
+  | "Not Applicable";
+
+export interface LatLngPoint {
+  lat: number;
+  lng: number;
+}
+
+export interface LandParcel {
+  id: string;
+  name: string;
+  acquisitionStatus: AcquisitionStatus;
+  clearanceStatus: ClearanceStatus;
+  geometryType: "point" | "polygon";
+  /** One point, or 3+ ring points for a polygon. */
+  coordinates: LatLngPoint[];
+  chainageFromKm?: number;
+  chainageToKm?: number;
+  notes: string;
+  createdAt: string;
+  updatedAt: string;
+  synced: boolean;
+}
+
+export const ACQUISITION_STATUSES: AcquisitionStatus[] = [
+  "Acquired",
+  "Not Acquired",
+  "Partial",
+  "Under Negotiation",
+];
+
+export const CLEARANCE_STATUSES: ClearanceStatus[] = [
+  "Cleared",
+  "Not Cleared",
+  "In Progress",
+  "Not Applicable",
+];

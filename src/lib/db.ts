@@ -7,14 +7,16 @@ import {
 import type {
   ChecklistItem,
   ItineraryDay,
+  LandParcel,
   Observation,
   TeamMember,
 } from "@/types";
 
-const SEED_VERSION = "roster-phones-v4";
+const SEED_VERSION = "land-parcels-v5";
 
 class GrdaFieldDB extends Dexie {
   observations!: EntityTable<Observation, "id">;
+  landParcels!: EntityTable<LandParcel, "id">;
   itinerary!: EntityTable<ItineraryDay, "id">;
   team!: EntityTable<TeamMember, "id">;
   checklist!: EntityTable<ChecklistItem, "id">;
@@ -32,6 +34,15 @@ class GrdaFieldDB extends Dexie {
     this.version(2).stores({
       observations:
         "id, agency, category, severity, day, createdAt, synced, chainageKm, fieldGroupId",
+      itinerary: "id, day",
+      team: "id, agency, group, sortOrder",
+      checklist: "id, category, checked",
+      meta: "key",
+    });
+    this.version(3).stores({
+      observations:
+        "id, agency, category, severity, day, createdAt, synced, chainageKm, fieldGroupId",
+      landParcels: "id, acquisitionStatus, clearanceStatus, synced, updatedAt",
       itinerary: "id, day",
       team: "id, agency, group, sortOrder",
       checklist: "id, category, checked",
@@ -105,6 +116,44 @@ export async function markObservationsSynced(ids: string[]): Promise<void> {
   await db.transaction("rw", db.observations, async () => {
     for (const id of ids) {
       await db.observations.update(id, { synced: true });
+    }
+  });
+}
+
+export async function addLandParcel(
+  parcel: Omit<LandParcel, "id" | "createdAt" | "updatedAt" | "synced">
+): Promise<string> {
+  const now = new Date().toISOString();
+  const id = crypto.randomUUID();
+  await db.landParcels.add({
+    ...parcel,
+    id,
+    createdAt: now,
+    updatedAt: now,
+    synced: false,
+  });
+  return id;
+}
+
+export async function updateLandParcel(
+  id: string,
+  patch: Partial<LandParcel>
+): Promise<void> {
+  await db.landParcels.update(id, {
+    ...patch,
+    updatedAt: new Date().toISOString(),
+    synced: false,
+  });
+}
+
+export async function deleteLandParcel(id: string): Promise<void> {
+  await db.landParcels.delete(id);
+}
+
+export async function markLandParcelsSynced(ids: string[]): Promise<void> {
+  await db.transaction("rw", db.landParcels, async () => {
+    for (const id of ids) {
+      await db.landParcels.update(id, { synced: true });
     }
   });
 }

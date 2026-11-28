@@ -1,10 +1,12 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import {
   MapContainer,
   TileLayer,
   Polyline,
+  Polygon,
   CircleMarker,
   Marker,
   Popup,
@@ -12,11 +14,12 @@ import {
 } from "react-leaflet";
 import L from "leaflet";
 import { useLiveQuery } from "dexie-react-hooks";
-import { HardDriveDownload, MapPin, Layers } from "lucide-react";
+import { HardDriveDownload, MapPin, Layers, Landmark } from "lucide-react";
 import { CORRIDOR_WAYPOINTS } from "@/data/corridorData";
 import { getFieldGroup, suggestGroupForChainage } from "@/data/fieldGroups";
 import { db } from "@/lib/db";
 import { cacheCorridorTiles, corridorBoundingBox } from "@/lib/geo";
+import { acquisitionColor, centroid } from "@/lib/land";
 import { useActiveGroup } from "@/lib/hooks/useActiveGroup";
 import { useGps } from "@/lib/hooks/useGps";
 import { severityColor } from "@/lib/utils";
@@ -64,8 +67,10 @@ export function CorridorMap() {
   const { fix, chainage, error, watching, start } = useGps(true);
   const { groupId, group, observerName } = useActiveGroup();
   const observations = useLiveQuery(() => db.observations.toArray(), []) ?? [];
+  const landParcels = useLiveQuery(() => db.landParcels.toArray(), []) ?? [];
   const [basemap, setBasemap] = useState<Basemap>("osm");
   const [follow, setFollow] = useState(true);
+  const [showLand, setShowLand] = useState(true);
   const [cacheMsg, setCacheMsg] = useState<string | null>(null);
   const [caching, setCaching] = useState(false);
   const [dropMsg, setDropMsg] = useState<string | null>(null);
@@ -164,6 +169,59 @@ export function CorridorMap() {
               positions={linePositions}
               pathOptions={{ color: "#0F172A", weight: 4, opacity: 0.9 }}
             />
+            {showLand &&
+              landParcels.map((parcel) => {
+                const color = acquisitionColor(parcel.acquisitionStatus);
+                if (parcel.geometryType === "polygon" && parcel.coordinates.length >= 3) {
+                  return (
+                    <Polygon
+                      key={parcel.id}
+                      positions={parcel.coordinates.map(
+                        (p) => [p.lat, p.lng] as [number, number]
+                      )}
+                      pathOptions={{
+                        color,
+                        weight: 2,
+                        fillColor: color,
+                        fillOpacity: 0.28,
+                      }}
+                    >
+                      <Popup>
+                        <strong>{parcel.name}</strong>
+                        <br />
+                        {parcel.acquisitionStatus} · {parcel.clearanceStatus}
+                        {parcel.notes ? (
+                          <>
+                            <br />
+                            {parcel.notes}
+                          </>
+                        ) : null}
+                      </Popup>
+                    </Polygon>
+                  );
+                }
+                const center =
+                  parcel.coordinates[0] ?? centroid(parcel.coordinates);
+                return (
+                  <CircleMarker
+                    key={parcel.id}
+                    center={[center.lat, center.lng]}
+                    radius={10}
+                    pathOptions={{
+                      color: "#fff",
+                      weight: 2,
+                      fillColor: color,
+                      fillOpacity: 0.95,
+                    }}
+                  >
+                    <Popup>
+                      <strong>{parcel.name}</strong>
+                      <br />
+                      {parcel.acquisitionStatus} · {parcel.clearanceStatus}
+                    </Popup>
+                  </CircleMarker>
+                );
+              })}
             {CORRIDOR_WAYPOINTS.map((wp) => (
               <CircleMarker
                 key={wp.id}
@@ -235,6 +293,14 @@ export function CorridorMap() {
             >
               Follow GPS
             </Button>
+            <Button
+              size="sm"
+              variant={showLand ? "accent" : "secondary"}
+              className="shadow-md"
+              onClick={() => setShowLand((v) => !v)}
+            >
+              Land
+            </Button>
           </div>
         </div>
       </div>
@@ -253,6 +319,13 @@ export function CorridorMap() {
           <HardDriveDownload className="h-5 w-5" />
           Cache Map Area Offline
         </Button>
+        <Link
+          href="/land"
+          className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-900 hover:bg-slate-50 sm:col-span-2"
+        >
+          <Landmark className="h-5 w-5" />
+          Manage land acquisition areas
+        </Link>
       </div>
 
       {(dropMsg || cacheMsg) && (
@@ -262,9 +335,10 @@ export function CorridorMap() {
       )}
 
       <div className="flex flex-wrap gap-3 text-xs font-semibold text-slate-600">
-        <LegendDot color="#DC2626" label="Critical / Blocker" />
-        <LegendDot color="#D97706" label="Moderate / Engineering" />
-        <LegendDot color="#059669" label="Minor / Clearing" />
+        <LegendDot color="#059669" label="Acquired" />
+        <LegendDot color="#DC2626" label="Not Acquired" />
+        <LegendDot color="#D97706" label="Partial" />
+        <LegendDot color="#2563EB" label="Under Negotiation" />
         <LegendDot color="#0F172A" label="Corridor KM" />
       </div>
     </div>

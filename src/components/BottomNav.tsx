@@ -2,14 +2,15 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ClipboardList, Map, CalendarDays, FileDown } from "lucide-react";
+import { ClipboardList, Map, CalendarDays, FileDown, Landmark } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const TABS = [
   { href: "/", label: "Map", icon: Map },
-  { href: "/log", label: "Field Log", icon: ClipboardList },
-  { href: "/ops", label: "4-Day Ops", icon: CalendarDays },
-  { href: "/export", label: "Briefing", icon: FileDown },
+  { href: "/log", label: "Log", icon: ClipboardList },
+  { href: "/land", label: "Land", icon: Landmark },
+  { href: "/ops", label: "Ops", icon: CalendarDays },
+  { href: "/export", label: "Brief", icon: FileDown },
 ] as const;
 
 export function BottomNav() {
@@ -21,7 +22,7 @@ export function BottomNav() {
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
       aria-label="Primary"
     >
-      <ul className="mx-auto grid max-w-lg grid-cols-4">
+      <ul className="mx-auto grid max-w-lg grid-cols-5">
         {TABS.map(({ href, label, icon: Icon }) => {
           const active =
             href === "/"
@@ -32,7 +33,7 @@ export function BottomNav() {
               <Link
                 href={href}
                 className={cn(
-                  "flex flex-col items-center justify-center gap-0.5 py-2.5 text-[11px] font-semibold transition",
+                  "flex flex-col items-center justify-center gap-0.5 py-2.5 text-[10px] font-semibold transition sm:text-[11px]",
                   active ? "text-slate-900" : "text-slate-400 hover:text-slate-700"
                 )}
               >
@@ -42,7 +43,7 @@ export function BottomNav() {
                 />
                 <span>{label}</span>
                 {active && (
-                  <span className="mt-0.5 h-0.5 w-6 rounded-full bg-emerald-700" />
+                  <span className="mt-0.5 h-0.5 w-5 rounded-full bg-emerald-700" />
                 )}
               </Link>
             </li>

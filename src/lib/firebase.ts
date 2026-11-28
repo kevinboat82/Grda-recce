@@ -20,8 +20,12 @@ import {
   getDownloadURL,
   type FirebaseStorage,
 } from "firebase/storage";
-import { db, markObservationsSynced } from "@/lib/db";
-import type { Observation } from "@/types";
+import {
+  db,
+  markLandParcelsSynced,
+  markObservationsSynced,
+} from "@/lib/db";
+import type { LandParcel, Observation } from "@/types";
 
 const firebaseConfig = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
@@ -134,8 +138,14 @@ export async function syncPendingObservations(
       await markObservationsSynced(uploadedIds);
     }
 
+    const land = await syncLandParcels();
     const downloaded = await pullRemoteObservations();
-    return { uploaded, downloaded };
+
+    return {
+      uploaded: uploaded + land.uploaded,
+      downloaded: downloaded + land.downloaded,
+      error: land.error,
+    };
   } catch (err) {
     return {
       uploaded: 0,
@@ -157,10 +167,7 @@ export async function pullRemoteObservations(): Promise<number> {
     if (!remote.id) remote.id = docSnap.id;
 
     const local = await db.observations.get(remote.id);
-    if (local && !local.synced) {
-      // Keep unsynced local edits; they will upload on next sync.
-      continue;
-    }
+    if (local && !local.synced) continue;
 
     const next: Observation = {
       id: remote.id,
@@ -176,13 +183,13 @@ export async function pullRemoteObservations(): Promise<number> {
       notes: remote.notes ?? "",
       actions: remote.actions ?? [],
       photoMime: remote.photoMime,
+      photoUrl: remote.photoUrl,
       day: remote.day ?? 1,
       fieldGroupId: remote.fieldGroupId,
       observerName: remote.observerName,
       createdAt: remote.createdAt,
       updatedAt: remote.updatedAt ?? remote.createdAt,
       synced: true,
-      // Keep existing local blob if we already have one.
       photoBlob: local?.photoBlob,
     };
 
@@ -191,6 +198,85 @@ export async function pullRemoteObservations(): Promise<number> {
       downloaded++;
     } else if (local.updatedAt !== next.updatedAt) {
       await db.observations.put(next);
+      downloaded++;
+    }
+  }
+
+  return downloaded;
+}
+
+export async function syncLandParcels(): Promise<{
+  uploaded: number;
+  downloaded: number;
+  error?: string;
+}> {
+  try {
+    await ensureAuth();
+    const { firestore: fs } = getFirebase();
+    const local = await db.landParcels.toArray();
+    const pending = local.filter((p) => !p.synced);
+
+    let uploaded = 0;
+    const uploadedIds: string[] = [];
+
+    for (const parcel of pending) {
+      await setDoc(doc(fs, "landParcels", parcel.id), {
+        ...parcel,
+        synced: true,
+        syncedAt: new Date().toISOString(),
+      });
+      uploadedIds.push(parcel.id);
+      uploaded++;
+    }
+
+    if (uploadedIds.length) {
+      await markLandParcelsSynced(uploadedIds);
+    }
+
+    const downloaded = await pullRemoteLandParcels();
+    return { uploaded, downloaded };
+  } catch (err) {
+    return {
+      uploaded: 0,
+      downloaded: 0,
+      error: err instanceof Error ? err.message : "Land sync failed",
+    };
+  }
+}
+
+async function pullRemoteLandParcels(): Promise<number> {
+  await ensureAuth();
+  const { firestore: fs } = getFirebase();
+  const snap = await getDocs(collection(fs, "landParcels"));
+  let downloaded = 0;
+
+  for (const docSnap of snap.docs) {
+    const remote = docSnap.data() as LandParcel;
+    if (!remote.id) remote.id = docSnap.id;
+
+    const local = await db.landParcels.get(remote.id);
+    if (local && !local.synced) continue;
+
+    const next: LandParcel = {
+      id: remote.id,
+      name: remote.name,
+      acquisitionStatus: remote.acquisitionStatus,
+      clearanceStatus: remote.clearanceStatus,
+      geometryType: remote.geometryType,
+      coordinates: remote.coordinates ?? [],
+      chainageFromKm: remote.chainageFromKm,
+      chainageToKm: remote.chainageToKm,
+      notes: remote.notes ?? "",
+      createdAt: remote.createdAt,
+      updatedAt: remote.updatedAt ?? remote.createdAt,
+      synced: true,
+    };
+
+    if (!local) {
+      await db.landParcels.add(next);
+      downloaded++;
+    } else if (local.updatedAt !== next.updatedAt) {
+      await db.landParcels.put(next);
       downloaded++;
     }
   }
