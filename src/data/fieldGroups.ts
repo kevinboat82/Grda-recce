@@ -1,3 +1,4 @@
+import { ROSTER_PHONES, ROSTER_WHATSAPP } from "@/data/rosterPhones";
 import type { FieldGroup, FieldGroupId, TeamMember } from "@/types";
 
 /**
@@ -102,17 +103,22 @@ const G3_ROSTER: RosterSeed[] = [
 ];
 
 function buildTeam(groupId: FieldGroupId, roster: RosterSeed[], startIndex: number): TeamMember[] {
-  return roster.map((person, i) => ({
-    id: `tm-${groupId.toLowerCase()}-${String(i + 1).padStart(2, "0")}`,
-    name: person.name,
-    role: person.role,
-    agency: "GRDA" as const,
-    group: groupId,
-    isLead: Boolean(person.isLead),
-    isMapReader: Boolean(person.isMapReader),
-    phone: "",
-    sortOrder: startIndex + i,
-  }));
+  return roster.map((person, i) => {
+    const phone = ROSTER_PHONES[person.name] ?? "";
+    const whatsapp = ROSTER_WHATSAPP[person.name] || phone || undefined;
+    return {
+      id: `tm-${groupId.toLowerCase()}-${String(i + 1).padStart(2, "0")}`,
+      name: person.name,
+      role: person.role,
+      agency: "GRDA" as const,
+      group: groupId,
+      isLead: Boolean(person.isLead),
+      isMapReader: Boolean(person.isMapReader),
+      phone,
+      whatsapp,
+      sortOrder: startIndex + i,
+    };
+  });
 }
 
 /** Full GRDA field roster — 38 personnel across 3 geographic groups. */

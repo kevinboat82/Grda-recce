@@ -2,11 +2,13 @@
 
 import { useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
+import Link from "next/link";
 import {
   CloudUpload,
   Copy,
   FileJson,
   FileSpreadsheet,
+  IdCard,
   Printer,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -51,6 +53,13 @@ export function ExportActions() {
   return (
     <div className="space-y-3 print:hidden">
       <div className="grid grid-cols-1 gap-2">
+        <Link
+          href="/field-card"
+          className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-emerald-700 px-5 text-base font-semibold text-white hover:bg-emerald-800"
+        >
+          <IdCard className="h-5 w-5" />
+          Print Field Card
+        </Link>
         <Button
           size="lg"
           variant="accent"

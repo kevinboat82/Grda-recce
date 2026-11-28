@@ -49,6 +49,11 @@ textarea {
 }
 
 @media print {
+  @page {
+    size: A4;
+    margin: 12mm;
+  }
+
   body {
     background: white !important;
   }
@@ -59,6 +64,15 @@ textarea {
 
   main {
     max-width: none !important;
+    padding: 0 !important;
+  }
+
+  nav {
+    display: none !important;
+  }
+
+  .field-card {
+    box-shadow: none !important;
     padding: 0 !important;
   }
 }

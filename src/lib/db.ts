@@ -11,7 +11,7 @@ import type {
   TeamMember,
 } from "@/types";
 
-const SEED_VERSION = "schematic-v3";
+const SEED_VERSION = "roster-phones-v4";
 
 class GrdaFieldDB extends Dexie {
   observations!: EntityTable<Observation, "id">;
