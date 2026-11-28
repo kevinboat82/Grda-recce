@@ -9,22 +9,29 @@ import {
   FileJson,
   FileSpreadsheet,
   IdCard,
+  Map,
   Printer,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { db } from "@/lib/db";
 import {
   buildWhatsAppSitRep,
+  exportFullProjectGeoJson,
+  exportLandParcelsCsv,
+  exportMapSvg,
   exportObservationsCsv,
-  exportObservationsGeoJson,
+  exportQgisLayerPack,
 } from "@/lib/export";
 import { isFirebaseConfigured, syncPendingObservations } from "@/lib/firebase";
 
 export function ExportActions() {
   const observations = useLiveQuery(() => db.observations.toArray(), []) ?? [];
+  const landParcels = useLiveQuery(() => db.landParcels.toArray(), []) ?? [];
   const [message, setMessage] = useState<string | null>(null);
   const [syncing, setSyncing] = useState(false);
-  const pending = observations.filter((o) => !o.synced).length;
+  const pending =
+    observations.filter((o) => !o.synced).length +
+    landParcels.filter((p) => !p.synced).length;
   const firebaseOn = isFirebaseConfigured();
 
   const flash = (text: string) => {
@@ -33,7 +40,7 @@ export function ExportActions() {
   };
 
   const copySitRep = async () => {
-    const text = buildWhatsAppSitRep(observations);
+    const text = buildWhatsAppSitRep(observations, landParcels);
     try {
       await navigator.clipboard.writeText(text);
       flash("SitRep copied — paste into WhatsApp command group.");
@@ -62,8 +69,15 @@ export function ExportActions() {
     <div className="space-y-3 print:hidden">
       <div className="grid grid-cols-1 gap-2">
         <Link
-          href="/field-card"
+          href="/map-export"
           className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-emerald-700 px-5 text-base font-semibold text-white hover:bg-emerald-800"
+        >
+          <Map className="h-5 w-5" />
+          Map PDF / SVG / QGIS Export
+        </Link>
+        <Link
+          href="/field-card"
+          className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-5 text-base font-semibold text-slate-900 hover:bg-slate-50"
         >
           <IdCard className="h-5 w-5" />
           Print Field Card
@@ -73,22 +87,45 @@ export function ExportActions() {
           variant="accent"
           onClick={() => {
             exportObservationsCsv(observations);
-            flash("CSV downloaded (Excel-ready).");
+            exportLandParcelsCsv(landParcels);
+            flash("Observation + land CSVs downloaded.");
           }}
         >
           <FileSpreadsheet className="h-5 w-5" />
-          Export CSV
+          Export Excel CSVs
         </Button>
         <Button
           size="lg"
           variant="secondary"
           onClick={() => {
-            exportObservationsGeoJson(observations);
-            flash("GeoJSON downloaded for QGIS / ArcGIS.");
+            exportFullProjectGeoJson(observations, landParcels);
+            flash("Full GeoJSON downloaded for QGIS.");
           }}
         >
           <FileJson className="h-5 w-5" />
-          Export GeoJSON
+          Export full GeoJSON (QGIS)
+        </Button>
+        <Button
+          size="lg"
+          variant="secondary"
+          onClick={() => {
+            exportQgisLayerPack(observations, landParcels);
+            flash("QGIS layer pack downloading…");
+          }}
+        >
+          <FileJson className="h-5 w-5" />
+          QGIS layer pack (4 files)
+        </Button>
+        <Button
+          size="lg"
+          variant="secondary"
+          onClick={() => {
+            exportMapSvg(observations, landParcels);
+            flash("SVG map downloaded.");
+          }}
+        >
+          <Map className="h-5 w-5" />
+          Download SVG map
         </Button>
         <Button size="lg" variant="secondary" onClick={copySitRep}>
           <Copy className="h-5 w-5" />
@@ -120,8 +157,8 @@ export function ExportActions() {
       )}
 
       <p className="text-xs leading-relaxed text-slate-500">
-        Data is always saved on-device first. When online, sync uploads this
-        phone&apos;s pins and downloads other groups&apos; pins into your map/log.
+        After return: sync all phones → open Map Export → PDF for management,
+        SVG for slides, GeoJSON for QGIS/ArcGIS/Civil 3D.
       </p>
     </div>
   );

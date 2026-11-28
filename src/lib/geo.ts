@@ -5,7 +5,7 @@ import { point } from "@turf/helpers";
 import length from "@turf/length";
 import nearestPointOnLine from "@turf/nearest-point-on-line";
 import { CORRIDOR_LINE, CORRIDOR_TOTAL_KM, CORRIDOR_WAYPOINTS } from "@/data/corridorData";
-import type { Observation } from "@/types";
+import type { LandParcel, Observation } from "@/types";
 import { formatChainage } from "@/lib/utils";
 
 export interface ChainageResult {
@@ -53,17 +53,85 @@ export function isNearCorridor(lat: number, lng: number, maxDistanceKm = 15): bo
 }
 
 export function observationsToGeoJSON(observations: Observation[]): GeoJSON.FeatureCollection {
+  return buildFullProjectGeoJSON(observations, []);
+}
+
+export function landParcelsToFeatures(parcels: LandParcel[]): GeoJSON.Feature[] {
+  return parcels.map((parcel) => {
+    if (parcel.geometryType === "polygon" && parcel.coordinates.length >= 3) {
+      const ring = [
+        ...parcel.coordinates.map((p) => [p.lng, p.lat] as [number, number]),
+        [parcel.coordinates[0]!.lng, parcel.coordinates[0]!.lat] as [number, number],
+      ];
+      return {
+        type: "Feature" as const,
+        properties: {
+          layer: "land",
+          type: "land_parcel",
+          id: parcel.id,
+          name: parcel.name,
+          acquisitionStatus: parcel.acquisitionStatus,
+          clearanceStatus: parcel.clearanceStatus,
+          chainageFromKm: parcel.chainageFromKm ?? null,
+          chainageToKm: parcel.chainageToKm ?? null,
+          notes: parcel.notes,
+          createdAt: parcel.createdAt,
+        },
+        geometry: {
+          type: "Polygon" as const,
+          coordinates: [ring],
+        },
+      };
+    }
+
+    const pt = parcel.coordinates[0] ?? { lat: 0, lng: 0 };
+    return {
+      type: "Feature" as const,
+      properties: {
+        layer: "land",
+        type: "land_parcel",
+        id: parcel.id,
+        name: parcel.name,
+        acquisitionStatus: parcel.acquisitionStatus,
+        clearanceStatus: parcel.clearanceStatus,
+        chainageFromKm: parcel.chainageFromKm ?? null,
+        chainageToKm: parcel.chainageToKm ?? null,
+        notes: parcel.notes,
+        createdAt: parcel.createdAt,
+      },
+      geometry: {
+        type: "Point" as const,
+        coordinates: [pt.lng, pt.lat],
+      },
+    };
+  });
+}
+
+/** Full multi-layer GeoJSON for QGIS / ArcGIS (filter by `layer` property). */
+export function buildFullProjectGeoJSON(
+  observations: Observation[],
+  landParcels: LandParcel[]
+): GeoJSON.FeatureCollection {
   return {
     type: "FeatureCollection",
     features: [
-      CORRIDOR_LINE,
+      {
+        ...CORRIDOR_LINE,
+        properties: {
+          ...CORRIDOR_LINE.properties,
+          layer: "corridor",
+          type: "corridor_alignment",
+        },
+      },
       ...CORRIDOR_WAYPOINTS.map((wp) => ({
         type: "Feature" as const,
         properties: {
+          layer: "waypoints",
           type: "waypoint",
           name: wp.name,
           chainage: wp.chainageLabel,
           chainageKm: wp.chainageKm,
+          description: wp.description,
         },
         geometry: {
           type: "Point" as const,
@@ -73,9 +141,10 @@ export function observationsToGeoJSON(observations: Observation[]): GeoJSON.Feat
       ...observations.map((obs) => ({
         type: "Feature" as const,
         properties: {
+          layer: "observations",
           type: "observation",
           id: obs.id,
-          fieldGroupId: obs.fieldGroupId,
+          fieldGroupId: obs.fieldGroupId ?? "",
           observerName: obs.observerName ?? "",
           agency: obs.agency,
           category: obs.category,
@@ -94,6 +163,7 @@ export function observationsToGeoJSON(observations: Observation[]): GeoJSON.Feat
           coordinates: [obs.lng, obs.lat],
         },
       })),
+      ...landParcelsToFeatures(landParcels),
     ],
   };
 }
