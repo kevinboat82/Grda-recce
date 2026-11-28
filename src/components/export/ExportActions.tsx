@@ -12,21 +12,24 @@ import {
   Printer,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { db, markObservationsSynced } from "@/lib/db";
+import { db } from "@/lib/db";
 import {
   buildWhatsAppSitRep,
   exportObservationsCsv,
   exportObservationsGeoJson,
 } from "@/lib/export";
-import { syncPendingObservations } from "@/lib/firebase";
+import { isFirebaseConfigured, syncPendingObservations } from "@/lib/firebase";
 
 export function ExportActions() {
   const observations = useLiveQuery(() => db.observations.toArray(), []) ?? [];
   const [message, setMessage] = useState<string | null>(null);
+  const [syncing, setSyncing] = useState(false);
+  const pending = observations.filter((o) => !o.synced).length;
+  const firebaseOn = isFirebaseConfigured();
 
   const flash = (text: string) => {
     setMessage(text);
-    setTimeout(() => setMessage(null), 2800);
+    setTimeout(() => setMessage(null), 3200);
   };
 
   const copySitRep = async () => {
@@ -40,13 +43,18 @@ export function ExportActions() {
   };
 
   const syncCloud = async () => {
-    const result = await syncPendingObservations(observations);
-    if (result.uploaded > 0) {
-      const ids = observations.filter((o) => !o.synced).map((o) => o.id);
-      await markObservationsSynced(ids.slice(0, result.uploaded));
-      flash(`Uploaded ${result.uploaded} observation(s) to Firebase.`);
-    } else {
-      flash(result.error ?? "Nothing to sync.");
+    setSyncing(true);
+    try {
+      const result = await syncPendingObservations(observations);
+      if (result.error) {
+        flash(result.error);
+      } else {
+        flash(
+          `Cloud sync done · uploaded ${result.uploaded}, downloaded ${result.downloaded}`
+        );
+      }
+    } finally {
+      setSyncing(false);
     }
   };
 
@@ -90,9 +98,18 @@ export function ExportActions() {
           <Printer className="h-5 w-5" />
           Print / Save PDF Briefing
         </Button>
-        <Button size="lg" variant="ghost" onClick={syncCloud}>
+        <Button
+          size="lg"
+          variant="ghost"
+          onClick={syncCloud}
+          disabled={!firebaseOn || syncing}
+        >
           <CloudUpload className="h-5 w-5" />
-          Sync Pending to Firebase
+          {syncing
+            ? "Syncing…"
+            : firebaseOn
+              ? `Sync to Firebase${pending ? ` (${pending} pending)` : ""}`
+              : "Firebase not configured"}
         </Button>
       </div>
 
@@ -103,10 +120,8 @@ export function ExportActions() {
       )}
 
       <p className="text-xs leading-relaxed text-slate-500">
-        All exports run fully offline from IndexedDB. Firebase sync is optional
-        and only activates when{" "}
-        <code className="rounded bg-slate-200 px-1">NEXT_PUBLIC_FIREBASE_*</code>{" "}
-        env vars are configured.
+        Data is always saved on-device first. When online, sync uploads this
+        phone&apos;s pins and downloads other groups&apos; pins into your map/log.
       </p>
     </div>
   );

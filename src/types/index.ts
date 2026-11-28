@@ -57,6 +57,8 @@ export interface Observation {
   actions: string[];
   photoBlob?: Blob;
   photoMime?: string;
+  /** Cloud Storage download URL after Firebase sync. */
+  photoUrl?: string;
   day: number;
   /** Which geographic field group logged this pin. */
   fieldGroupId?: FieldGroupId;

@@ -1,0 +1,10 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Field exercise: anonymous auth required.
+    // Tighten or disable after 4 Dec 2026.
+    match /observations/{id} {
+      allow read, write: if request.auth != null;
+    }
+  }
+}

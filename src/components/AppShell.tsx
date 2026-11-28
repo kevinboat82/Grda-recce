@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
-import { WifiOff } from "lucide-react";
+import { Cloud, WifiOff } from "lucide-react";
 import { BottomNav } from "@/components/BottomNav";
 import { ActiveGroupChip, GroupSetup } from "@/components/GroupSetup";
 import { useActiveGroup } from "@/lib/hooks/useActiveGroup";
+import { useFirebaseSync } from "@/lib/hooks/useFirebaseSync";
 import { useSeedData } from "@/lib/hooks/useSeedData";
 
 export function AppShell({
@@ -18,6 +19,7 @@ export function AppShell({
 }) {
   const { ready } = useSeedData();
   const { groupId, hydrated } = useActiveGroup();
+  const { configured, syncing, lastMessage, runSync } = useFirebaseSync(true);
   /** null = not decided yet; true = show picker; false = enter app */
   const [showSetup, setShowSetup] = useState<boolean | null>(null);
   const [online, setOnline] = useState(true);
@@ -55,6 +57,11 @@ export function AppShell({
             {subtitle && (
               <p className="truncate text-xs font-medium text-slate-500">{subtitle}</p>
             )}
+            {configured && lastMessage && online && (
+              <p className="truncate text-[10px] font-medium text-slate-400">
+                {syncing ? "Syncing…" : lastMessage}
+              </p>
+            )}
           </div>
           <div className="flex shrink-0 items-center gap-2">
             {!online && (
@@ -62,6 +69,17 @@ export function AppShell({
                 <WifiOff className="h-3 w-3" />
                 Offline
               </span>
+            )}
+            {configured && online && (
+              <button
+                type="button"
+                onClick={() => void runSync()}
+                className="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-2 py-1 text-[10px] font-bold uppercase text-emerald-800"
+                title="Sync with Firebase"
+              >
+                <Cloud className={`h-3 w-3 ${syncing ? "animate-pulse" : ""}`} />
+                {syncing ? "…" : "Cloud"}
+              </button>
             )}
             {hydrated && !setupVisible && groupId && (
               <ActiveGroupChip onChange={() => setShowSetup(true)} />
