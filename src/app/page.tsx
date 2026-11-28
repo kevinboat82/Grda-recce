@@ -7,7 +7,7 @@ export default function MapPage() {
   return (
     <AppShell
       title="Corridor Map"
-      subtitle="Takoradi → Nyinahyin · KM 0+000–268+000"
+      subtitle="Takoradi → Nyinahin · KM 0+000–356+000"
     >
       <CorridorMapLoader />
     </AppShell>

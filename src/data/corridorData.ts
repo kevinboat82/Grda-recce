@@ -6,7 +6,22 @@ import type {
 
 export { DEFAULT_TEAM, FIELD_GROUPS } from "@/data/fieldGroups";
 
-/** Key corridor waypoints along Takoradi–Nyinahyin (~268 km). */
+/**
+ * Official Western Corridor schematic segment lengths (km).
+ * Source: GRDA corridor map — Takoradi–Nyinahin blue alignment.
+ */
+export const CORRIDOR_SEGMENTS = [
+  { from: "Takoradi", to: "Tarkwa", km: 66 },
+  { from: "Tarkwa", to: "Dunkwa", km: 84 },
+  { from: "Dunkwa", to: "Awaso", km: 98 },
+  { from: "Awaso", to: "Bibiani", km: 80 },
+  { from: "Bibiani", to: "Nyinahin", km: 28 },
+] as const;
+
+/** Sum of schematic mainline segments. */
+export const CORRIDOR_TOTAL_KM = CORRIDOR_SEGMENTS.reduce((sum, s) => sum + s.km, 0);
+
+/** Key corridor waypoints along Takoradi–Nyinahin (schematic-aligned). */
 export const CORRIDOR_WAYPOINTS: CorridorWaypoint[] = [
   {
     id: "wp-0",
@@ -15,70 +30,79 @@ export const CORRIDOR_WAYPOINTS: CorridorWaypoint[] = [
     chainageLabel: "KM 0+000",
     lat: 4.9389,
     lng: -1.7511,
-    description: "Western Corridor origin — port interface & Kojokrom junction briefing point.",
+    description: "Western Corridor origin — port interface & Kojokrom junction.",
   },
   {
-    id: "wp-385",
+    id: "wp-manso",
     name: "Manso Amenfi / Nsuaem Sector",
-    chainageKm: 38.5,
-    chainageLabel: "KM 38+500",
+    chainageKm: 38,
+    chainageLabel: "KM 38+000",
     lat: 5.1667,
     lng: -1.8333,
-    description: "Agricultural / forest fringe sector — vegetation & farm encroachment risk.",
+    description: "Agricultural / forest fringe — vegetation & farm encroachment risk.",
   },
   {
-    id: "wp-640",
+    id: "wp-tarkwa",
     name: "Tarkwa Junction & Mining Zone",
-    chainageKm: 64,
-    chainageLabel: "KM 64+000",
+    chainageKm: 66,
+    chainageLabel: "KM 66+000",
     lat: 5.3018,
     lng: -1.9886,
-    description: "Mining belt — galamsey pits, haul roads, and utility conflicts.",
+    description: "Mining belt — galamsey pits, haul roads, utility conflicts. Schematic segment 66 km from Takoradi.",
   },
   {
-    id: "wp-920",
+    id: "wp-huni",
     name: "Huni Valley Junction",
-    chainageKm: 92,
-    chainageLabel: "KM 92+000",
+    chainageKm: 108,
+    chainageLabel: "KM 108+000",
     lat: 5.4667,
     lng: -1.9167,
     description: "Historic rail junction — alignment verification & access roads.",
   },
   {
-    id: "wp-1480",
+    id: "wp-opon",
+    name: "Opon Manso Mining Sector",
+    chainageKm: 130,
+    chainageLabel: "KM 130+000",
+    lat: 5.55,
+    lng: -2.05,
+    description: "Mining icon sector on schematic — encroachment / haul-road conflict risk.",
+  },
+  {
+    id: "wp-dunkwa",
     name: "Dunkwa-on-Offin & Offin River Crossing",
-    chainageKm: 148,
-    chainageLabel: "KM 148+000",
+    chainageKm: 150,
+    chainageLabel: "KM 150+000",
     lat: 5.9656,
     lng: -1.78,
-    description: "Major river crossing — bridge/culvert & floodplain assessment.",
+    description: "Major river crossing & Group 1/2 handoff. Bridge/culvert & floodplain assessment.",
   },
   {
-    id: "wp-2050",
+    id: "wp-awaso",
     name: "Awaso Railhead & Bauxite Terminal",
-    chainageKm: 205,
-    chainageLabel: "KM 205+000",
+    chainageKm: 248,
+    chainageLabel: "KM 248+000",
     lat: 6.24,
     lng: -2.263,
-    description: "Existing bauxite railhead — terminal interface & spur connectivity.",
+    description: "Bauxite railhead — Group 2/3 handoff. Schematic Dunkwa–Awaso 98 km.",
   },
   {
-    id: "wp-2320",
+    id: "wp-bibiani",
     name: "Bibiani Forest & Steep Gradient Sector",
-    chainageKm: 232,
-    chainageLabel: "KM 232+000",
+    chainageKm: 328,
+    chainageLabel: "KM 328+000",
     lat: 6.4633,
     lng: -2.3194,
-    description: "Forest & steep gradient — cut/fill, rock outcrops, encroachment audit.",
+    description: "Forest & steep gradient. Schematic Awaso–Bibiani 80 km.",
   },
   {
-    id: "wp-2680",
-    name: "Nyinahyin Bauxite Plateau Terminal",
-    chainageKm: 268,
-    chainageLabel: "KM 268+000",
+    id: "wp-nyinahin",
+    name: "Nyinahin Bauxite Plateau Terminal",
+    chainageKm: CORRIDOR_TOTAL_KM,
+    chainageLabel: `KM ${CORRIDOR_TOTAL_KM}+000`,
     lat: 6.5975,
     lng: -2.1389,
-    description: "Corridor terminus — plateau terminal survey & joint debrief point.",
+    description: "Corridor terminus. Schematic Bibiani–Nyinahin 28 km.",
   },
 ];
 
@@ -86,16 +110,15 @@ export const CORRIDOR_WAYPOINTS: CorridorWaypoint[] = [
 export const CORRIDOR_LINE: GeoJSON.Feature<GeoJSON.LineString> = {
   type: "Feature",
   properties: {
-    name: "Takoradi–Nyinahyin Western Corridor",
-    lengthKm: 268,
+    name: "Takoradi–Nyinahin Western Corridor",
+    lengthKm: CORRIDOR_TOTAL_KM,
+    source: "GRDA Western Corridor schematic",
   },
   geometry: {
     type: "LineString",
     coordinates: CORRIDOR_WAYPOINTS.map((wp) => [wp.lng, wp.lat]),
   },
 };
-
-export const CORRIDOR_TOTAL_KM = 268;
 
 export const DEFAULT_ITINERARY: ItineraryDay[] = [
   {
@@ -104,13 +127,13 @@ export const DEFAULT_ITINERARY: ItineraryDay[] = [
     date: "2026-12-01",
     title: "Accra → Takoradi / Kojokrom → Tarkwa",
     summary:
-      "Depart Accra 06:00. Port & Kojokrom sector briefing, then Manso–Tarkwa alignment check. Night at Tarkwa.",
+      "Depart Accra 06:00. Port & Kojokrom sector briefing, then Manso–Tarkwa alignment check (schematic 66 km). Night at Tarkwa.",
     notes: "",
     tasks: [
       { id: "d1-t1", label: "Depart Accra (06:00 convoy)", status: "Pending" },
       { id: "d1-t2", label: "Takoradi Port & Kojokrom Sector Briefing", status: "Pending" },
       { id: "d1-t3", label: "Manso Amenfi / Nsuaem alignment walk", status: "Pending" },
-      { id: "d1-t4", label: "Tarkwa mining zone visual recce", status: "Pending" },
+      { id: "d1-t4", label: "Tarkwa mining zone visual recce (KM 66)", status: "Pending" },
       { id: "d1-t5", label: "Night halt — Tarkwa (secure lodging)", status: "Pending" },
     ],
   },
@@ -120,13 +143,13 @@ export const DEFAULT_ITINERARY: ItineraryDay[] = [
     date: "2026-12-02",
     title: "Tarkwa → Huni Valley → Dunkwa",
     summary:
-      "Tarkwa to Huni Valley junction check, then Dunkwa-on-Offin river crossing assessment. Night at Dunkwa.",
+      "Tarkwa to Huni Valley / Opon Manso, then Dunkwa-on-Offin river crossing (Group 1 terminus KM 150). Night at Dunkwa.",
     notes: "",
     tasks: [
       { id: "d2-t1", label: "Depart Tarkwa (07:00)", status: "Pending" },
       { id: "d2-t2", label: "Huni Valley Junction alignment verification", status: "Pending" },
-      { id: "d2-t3", label: "Offin River crossing site survey", status: "Pending" },
-      { id: "d2-t4", label: "Floodplain / bridge span notes for RVNL", status: "Pending" },
+      { id: "d2-t3", label: "Opon Manso mining sector check", status: "Pending" },
+      { id: "d2-t4", label: "Offin River crossing site survey (Dunkwa)", status: "Pending" },
       { id: "d2-t5", label: "Night halt — Dunkwa-on-Offin", status: "Pending" },
     ],
   },
@@ -136,7 +159,7 @@ export const DEFAULT_ITINERARY: ItineraryDay[] = [
     date: "2026-12-03",
     title: "Dunkwa → Awaso → Bibiani",
     summary:
-      "Dunkwa to Awaso railhead, then Bibiani forest gradient & encroachment audit. Night at Bibiani.",
+      "Dunkwa to Awaso railhead (schematic 98 km), then Bibiani forest gradient (schematic 80 km). Night at Bibiani.",
     notes: "",
     tasks: [
       { id: "d3-t1", label: "Depart Dunkwa (07:00)", status: "Pending" },
@@ -150,13 +173,13 @@ export const DEFAULT_ITINERARY: ItineraryDay[] = [
     id: "day-4",
     day: 4,
     date: "2026-12-04",
-    title: "Bibiani → Nyinahyin → Accra",
+    title: "Bibiani → Nyinahin → Accra",
     summary:
-      "Bibiani to Nyinahyin terminal plateau survey, joint debrief, return to Accra.",
+      "Bibiani to Nyinahin plateau (schematic 28 km), joint debrief, return to Accra.",
     notes: "",
     tasks: [
       { id: "d4-t1", label: "Depart Bibiani (07:00)", status: "Pending" },
-      { id: "d4-t2", label: "Nyinahyin plateau terminal survey", status: "Pending" },
+      { id: "d4-t2", label: "Nyinahin plateau terminal survey", status: "Pending" },
       { id: "d4-t3", label: "Joint GRDA–Army–RVNL debrief", status: "Pending" },
       { id: "d4-t4", label: "Export CSV / GeoJSON / SitRep package", status: "Pending" },
       { id: "d4-t5", label: "Return convoy to Accra", status: "Pending" },
@@ -191,7 +214,8 @@ export const MISSION = {
   startDate: "2026-12-01",
   endDate: "2026-12-04",
   origin: "Takoradi Port / Kojokrom",
-  terminus: "Nyinahyin Bauxite Plateau",
-  lengthKm: 268,
-  regions: ["Western", "Central", "Ashanti"],
+  terminus: "Nyinahin Bauxite Plateau",
+  lengthKm: CORRIDOR_TOTAL_KM,
+  regions: ["Western", "Central", "Ashanti", "Western North"],
+  schematicPath: "/briefing/western-corridor-schematic.jpg",
 } as const;

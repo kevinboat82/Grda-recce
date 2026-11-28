@@ -11,7 +11,7 @@ import type {
   TeamMember,
 } from "@/types";
 
-const TEAM_SEED_VERSION = "field-groups-v2";
+const SEED_VERSION = "schematic-v3";
 
 class GrdaFieldDB extends Dexie {
   observations!: EntityTable<Observation, "id">;
@@ -50,17 +50,17 @@ export async function seedDatabase(): Promise<void> {
     db.checklist,
     db.meta,
     async () => {
-      const itineraryCount = await db.itinerary.count();
-      if (itineraryCount === 0) await db.itinerary.bulkAdd(DEFAULT_ITINERARY);
-
       const checklistCount = await db.checklist.count();
       if (checklistCount === 0) await db.checklist.bulkAdd(DEFAULT_CHECKLIST);
 
-      const teamVersion = await db.meta.get("teamSeedVersion");
-      if (teamVersion?.value !== TEAM_SEED_VERSION) {
+      const seedVersion = await db.meta.get("seedVersion");
+      if (seedVersion?.value !== SEED_VERSION) {
         await db.team.clear();
         await db.team.bulkAdd(DEFAULT_TEAM);
-        await db.meta.put({ key: "teamSeedVersion", value: TEAM_SEED_VERSION });
+        await db.itinerary.clear();
+        await db.itinerary.bulkAdd(DEFAULT_ITINERARY);
+        await db.meta.put({ key: "seedVersion", value: SEED_VERSION });
+        await db.meta.put({ key: "teamSeedVersion", value: SEED_VERSION });
       }
 
       await db.meta.put({ key: "seeded", value: "1" });

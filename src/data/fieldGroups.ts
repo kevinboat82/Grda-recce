@@ -2,7 +2,11 @@ import type { FieldGroup, FieldGroupId, TeamMember } from "@/types";
 
 /**
  * Operational field groups from GRDA “RECCE WITH GHANA ARMY & RVNL – GROUPS”.
- * Segments follow corridor chainage (Takoradi KM 0 → Nyinahin KM 268).
+ * Chainage aligned to official Western Corridor schematic segments.
+ *
+ * G1 Takoradi→Dunkwa: 150 km (incl. Tarkwa 66)
+ * G2 Dunkwa→Awaso: 98 km (schematic)
+ * G3 Awaso→Nyinahin: 108 km (Awaso–Bibiani 80 + Bibiani–Nyinahin 28)
  */
 export const FIELD_GROUPS: FieldGroup[] = [
   {
@@ -12,9 +16,9 @@ export const FIELD_GROUPS: FieldGroup[] = [
     shortLabel: "Group 1",
     segmentLabel: "Dunkwa → Takoradi",
     startKm: 0,
-    endKm: 148,
+    endKm: 150,
     startChainage: "KM 0+000",
-    endChainage: "KM 148+000",
+    endChainage: "KM 150+000",
     color: "#0F766E",
   },
   {
@@ -23,10 +27,10 @@ export const FIELD_GROUPS: FieldGroup[] = [
     name: "Awaso – Dunkwa",
     shortLabel: "Group 2",
     segmentLabel: "Awaso → Dunkwa",
-    startKm: 148,
-    endKm: 205,
-    startChainage: "KM 148+000",
-    endChainage: "KM 205+000",
+    startKm: 150,
+    endKm: 248,
+    startChainage: "KM 150+000",
+    endChainage: "KM 248+000",
     color: "#B45309",
   },
   {
@@ -35,10 +39,10 @@ export const FIELD_GROUPS: FieldGroup[] = [
     name: "Nyinahin – Awaso",
     shortLabel: "Group 3",
     segmentLabel: "Nyinahin → Awaso",
-    startKm: 205,
-    endKm: 268,
-    startChainage: "KM 205+000",
-    endChainage: "KM 268+000",
+    startKm: 248,
+    endKm: 356,
+    startChainage: "KM 248+000",
+    endChainage: "KM 356+000",
     color: "#1D4ED8",
   },
 ];
