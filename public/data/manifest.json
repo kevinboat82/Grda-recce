@@ -1,0 +1,69 @@
+{
+  "centerlineLengthKm": 289.327,
+  "segments": [
+    {
+      "name": "TAK-KJK",
+      "label": "Takoradi\u2013Kojokrom",
+      "fromKm": 0,
+      "toKm": 9.499,
+      "lengthKm": 9.499
+    },
+    {
+      "name": "DD KJK-MSO",
+      "label": "Kojokrom\u2013Manso",
+      "fromKm": 9.499,
+      "toKm": 32.471,
+      "lengthKm": 22.973
+    },
+    {
+      "name": "DD MSO-HVL",
+      "label": "Manso\u2013Huni Valley",
+      "fromKm": 32.471,
+      "toKm": 84.558,
+      "lengthKm": 52.087
+    },
+    {
+      "name": "SD HVL-DKW",
+      "label": "Huni Valley\u2013near Dunkwa",
+      "fromKm": 84.558,
+      "toKm": 137.704,
+      "lengthKm": 53.146
+    },
+    {
+      "name": "WL fill",
+      "label": "Approach to Dunkwa",
+      "fromKm": 137.704,
+      "toKm": 157.505,
+      "lengthKm": 19.802
+    },
+    {
+      "name": "SD DKW-AWA",
+      "label": "Dunkwa\u2013Awaso",
+      "fromKm": 157.505,
+      "toKm": 229.698,
+      "lengthKm": 72.193
+    },
+    {
+      "name": "GF AWA-NYI",
+      "label": "Awaso\u2013Nyinahin (greenfield)",
+      "fromKm": 229.698,
+      "toKm": 289.327,
+      "lengthKm": 59.629
+    }
+  ],
+  "files": {
+    "layers": "/data/corridor-layers.geojson",
+    "centerline": "/data/corridor-centerline.geojson",
+    "kmzWestern": "/data/kmz/Railway-Corridor-WesternLine1.kmz",
+    "kmzTakoradiNyinahin": "/data/kmz/Takoradi-Nyinahin.kmz"
+  },
+  "counts": {
+    "stations": 36,
+    "designLines": 343,
+    "chainageLabels": 66,
+    "row": 3,
+    "surveyedBoundaries": 3,
+    "mapPoints": 579,
+    "chainagePoints": 870
+  }
+}

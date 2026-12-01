@@ -14,17 +14,26 @@ import {
 } from "react-leaflet";
 import L from "leaflet";
 import { useLiveQuery } from "dexie-react-hooks";
-import { HardDriveDownload, MapPin, Layers, Landmark } from "lucide-react";
-import { CORRIDOR_WAYPOINTS } from "@/data/corridorData";
+import {
+  HardDriveDownload,
+  MapPin,
+  Layers,
+  Landmark,
+  Route,
+} from "lucide-react";
+import { CORRIDOR_LINE, CORRIDOR_WAYPOINTS } from "@/data/corridorData";
 import { getFieldGroup, suggestGroupForChainage } from "@/data/fieldGroups";
 import { db } from "@/lib/db";
 import { cacheCorridorTiles, corridorBoundingBox } from "@/lib/geo";
+import { prefetchCorridorAssets } from "@/lib/corridorLayers";
 import { acquisitionColor, centroid } from "@/lib/land";
 import { useActiveGroup } from "@/lib/hooks/useActiveGroup";
+import { useCorridorLayers } from "@/lib/hooks/useCorridorLayers";
 import { useGps } from "@/lib/hooks/useGps";
 import { severityColor } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { GpsHud } from "@/components/map/GpsHud";
+import { KmzLayerOverlay } from "@/components/map/KmzLayerOverlay";
 import { addObservation } from "@/lib/db";
 import { missionDayFromDate } from "@/lib/utils";
 import type { Severity } from "@/types";
@@ -66,17 +75,26 @@ const gpsIcon = L.divIcon({
 export function CorridorMap() {
   const { fix, chainage, error, watching, start } = useGps(true);
   const { groupId, group, observerName } = useActiveGroup();
+  const { layers } = useCorridorLayers();
   const observations = useLiveQuery(() => db.observations.toArray(), []) ?? [];
   const landParcels = useLiveQuery(() => db.landParcels.toArray(), []) ?? [];
   const [basemap, setBasemap] = useState<Basemap>("osm");
   const [follow, setFollow] = useState(true);
   const [showLand, setShowLand] = useState(true);
+  const [showRow, setShowRow] = useState(false);
+  const [showBuffer, setShowBuffer] = useState(false);
+  const [showDesign, setShowDesign] = useState(false);
+  const [showBranches, setShowBranches] = useState(false);
+  const [showChainageLabels, setShowChainageLabels] = useState(false);
   const [cacheMsg, setCacheMsg] = useState<string | null>(null);
   const [caching, setCaching] = useState(false);
   const [dropMsg, setDropMsg] = useState<string | null>(null);
 
-  const linePositions = useMemo(
-    () => CORRIDOR_WAYPOINTS.map((wp) => [wp.lat, wp.lng] as [number, number]),
+  const fallbackLine = useMemo(
+    () =>
+      (CORRIDOR_LINE.geometry.coordinates as [number, number][]).map(
+        ([lng, lat]) => [lat, lng] as [number, number]
+      ),
     []
   );
 
@@ -110,14 +128,19 @@ export function CorridorMap() {
 
   const cacheTiles = async () => {
     setCaching(true);
-    setCacheMsg("Caching corridor tiles…");
+    setCacheMsg("Caching KMZ layers + corridor tiles…");
     try {
-      const result = await cacheCorridorTiles((done, total) => {
-        setCacheMsg(`Caching tiles ${done}/${total}…`);
+      const data = await prefetchCorridorAssets((done, total) => {
+        setCacheMsg(`Caching corridor data ${done}/${total}…`);
       });
-      setCacheMsg(`Offline cache ready · ${result.cached} tiles (${result.failed} failed)`);
+      const tiles = await cacheCorridorTiles((done, total) => {
+        setCacheMsg(`Caching map tiles ${done}/${total}…`);
+      });
+      setCacheMsg(
+        `Offline ready · data ${data.cached} · tiles ${tiles.cached} (${tiles.failed} tile fails)`
+      );
     } catch {
-      setCacheMsg("Tile cache failed — try again with connectivity.");
+      setCacheMsg("Offline cache failed — try again with connectivity.");
     } finally {
       setCaching(false);
     }
@@ -165,10 +188,25 @@ export function CorridorMap() {
             {fix && (
               <FollowGps lat={fix.lat} lng={fix.lng} enabled={follow && watching} />
             )}
-            <Polyline
-              positions={linePositions}
-              pathOptions={{ color: "#0F172A", weight: 4, opacity: 0.9 }}
+
+            {!layers && (
+              <Polyline
+                positions={fallbackLine}
+                pathOptions={{ color: "#0F172A", weight: 4, opacity: 0.9 }}
+              />
+            )}
+
+            <KmzLayerOverlay
+              layers={layers}
+              visibility={{
+                showRow,
+                showBuffer,
+                showDesign,
+                showBranches,
+                showChainageLabels,
+              }}
             />
+
             {showLand &&
               landParcels.map((parcel) => {
                 const color = acquisitionColor(parcel.acquisitionStatus);
@@ -272,7 +310,7 @@ export function CorridorMap() {
             )}
           </MapContainer>
 
-          <div className="absolute right-3 top-3 z-[1000] flex flex-col gap-2">
+          <div className="absolute right-3 top-3 z-[1000] flex max-h-[48vh] flex-col gap-2 overflow-y-auto">
             <Button
               size="sm"
               variant="secondary"
@@ -301,6 +339,46 @@ export function CorridorMap() {
             >
               Land
             </Button>
+            <Button
+              size="sm"
+              variant={showRow ? "accent" : "secondary"}
+              className="shadow-md"
+              onClick={() => setShowRow((v) => !v)}
+            >
+              ROW
+            </Button>
+            <Button
+              size="sm"
+              variant={showBuffer ? "accent" : "secondary"}
+              className="shadow-md"
+              onClick={() => setShowBuffer((v) => !v)}
+            >
+              Buffer
+            </Button>
+            <Button
+              size="sm"
+              variant={showDesign ? "accent" : "secondary"}
+              className="shadow-md"
+              onClick={() => setShowDesign((v) => !v)}
+            >
+              Design
+            </Button>
+            <Button
+              size="sm"
+              variant={showBranches ? "accent" : "secondary"}
+              className="shadow-md"
+              onClick={() => setShowBranches((v) => !v)}
+            >
+              Branches
+            </Button>
+            <Button
+              size="sm"
+              variant={showChainageLabels ? "accent" : "secondary"}
+              className="shadow-md"
+              onClick={() => setShowChainageLabels((v) => !v)}
+            >
+              KM labels
+            </Button>
           </div>
         </div>
       </div>
@@ -317,7 +395,7 @@ export function CorridorMap() {
           disabled={caching}
         >
           <HardDriveDownload className="h-5 w-5" />
-          Cache Map Area Offline
+          Cache KMZ + Map Offline
         </Button>
         <Link
           href="/land"
@@ -334,12 +412,18 @@ export function CorridorMap() {
         </p>
       )}
 
+      <p className="flex items-start gap-2 text-xs leading-relaxed text-slate-500">
+        <Route className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+        Map uses surveyed KMZ alignment (Takoradi–Nyinahin). Cache once online so
+        centerline, ROW, design layers, and tiles work offline.
+      </p>
+
       <div className="flex flex-wrap gap-3 text-xs font-semibold text-slate-600">
         <LegendDot color="#059669" label="Acquired" />
         <LegendDot color="#DC2626" label="Not Acquired" />
-        <LegendDot color="#D97706" label="Partial" />
+        <LegendDot color="#D97706" label="Partial / ROW" />
         <LegendDot color="#2563EB" label="Under Negotiation" />
-        <LegendDot color="#0F172A" label="Corridor KM" />
+        <LegendDot color="#0F172A" label="KMZ stations" />
       </div>
     </div>
   );

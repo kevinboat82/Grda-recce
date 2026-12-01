@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "build:corridor": "python3 scripts/build-corridor-from-kmz.py"
   },
   "dependencies": {
     "@turf/bbox": "^7.4.0",

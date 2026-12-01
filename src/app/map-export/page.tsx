@@ -15,12 +15,14 @@ import { Button } from "@/components/ui/button";
 import { db } from "@/lib/db";
 import {
   exportFullProjectGeoJson,
+  exportKmzAndSurveyPack,
   exportLandParcelsCsv,
   exportMapSvg,
   exportObservationsCsv,
   exportQgisLayerPack,
 } from "@/lib/export";
 import { printElement } from "@/lib/print";
+import { CORRIDOR_DATA_FILES } from "@/data/corridorData";
 
 export default function MapExportPage() {
   const observations = useLiveQuery(() => db.observations.toArray(), []) ?? [];
@@ -101,6 +103,19 @@ export default function MapExportPage() {
 
           <Button
             size="lg"
+            variant="secondary"
+            onClick={async () => {
+              flash("Downloading KMZ + surveyed GeoJSON…");
+              await exportKmzAndSurveyPack();
+              flash("KMZ + surveyed layers downloaded for QGIS.");
+            }}
+          >
+            <Layers className="h-5 w-5" />
+            Download original KMZ + survey GeoJSON
+          </Button>
+
+          <Button
+            size="lg"
             variant="ghost"
             onClick={() => {
               exportObservationsCsv(observations);
@@ -123,13 +138,25 @@ export default function MapExportPage() {
           <p className="font-bold text-slate-900">QGIS quick steps</p>
           <ol className="mt-2 list-decimal space-y-1 pl-4">
             <li>Layer → Add Layer → Add Vector Layer</li>
-            <li>Select the downloaded <code className="rounded bg-slate-100 px-1">.geojson</code> file(s)</li>
+            <li>
+              Prefer <code className="rounded bg-slate-100 px-1">corridor-layers.geojson</code> or the original{" "}
+              <code className="rounded bg-slate-100 px-1">.kmz</code> files
+            </li>
             <li>
               Style by attribute: observations → <code className="rounded bg-slate-100 px-1">severity</code>,
               land → <code className="rounded bg-slate-100 px-1">acquisitionStatus</code>
             </li>
-            <li>Or filter the full file where <code className="rounded bg-slate-100 px-1">layer</code> = corridor / waypoints / observations / land</li>
+            <li>
+              Filter GeoJSON where <code className="rounded bg-slate-100 px-1">layer</code> = corridor /
+              stations / row / design_detail / observations / land
+            </li>
           </ol>
+          <p className="mt-3 text-slate-500">
+            Offline copies also live at{" "}
+            <code className="rounded bg-slate-100 px-1">{CORRIDOR_DATA_FILES.kmzTakoradiNyinahin}</code>{" "}
+            and{" "}
+            <code className="rounded bg-slate-100 px-1">{CORRIDOR_DATA_FILES.kmzWestern}</code>.
+          </p>
         </div>
       </div>
     </AppShell>

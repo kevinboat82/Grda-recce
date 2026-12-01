@@ -1,0 +1,227 @@
+[
+  {
+    "id": "wp-takoradi",
+    "name": "Takoradi Port",
+    "chainageKm": 0,
+    "chainageLabel": "KM 0+000",
+    "lat": 4.882388,
+    "lng": -1.74956,
+    "description": "From KMZ station 'Takoradi' on surveyed Western Corridor alignment."
+  },
+  {
+    "id": "wp-sekondi",
+    "name": "Sekondi",
+    "chainageKm": 7.116,
+    "chainageLabel": "KM 7+116",
+    "lat": 4.937752,
+    "lng": -1.710239,
+    "description": "From KMZ station 'Sekondi' on surveyed Western Corridor alignment."
+  },
+  {
+    "id": "wp-kojokrom",
+    "name": "Kojokrom",
+    "chainageKm": 9.499,
+    "chainageLabel": "KM 9+499",
+    "lat": 4.963592,
+    "lng": -1.724511,
+    "description": "From KMZ station 'Kojokrom' on surveyed Western Corridor alignment."
+  },
+  {
+    "id": "wp-eshiem",
+    "name": "Eshiem",
+    "chainageKm": 15.15,
+    "chainageLabel": "KM 15+150",
+    "lat": 5.010711,
+    "lng": -1.73554,
+    "description": "From KMZ station 'Eshiem' on surveyed Western Corridor alignment."
+  },
+  {
+    "id": "wp-angu",
+    "name": "Angu",
+    "chainageKm": 21.211,
+    "chainageLabel": "KM 21+211",
+    "lat": 5.047664,
+    "lng": -1.774444,
+    "description": "From KMZ station 'Angu' on surveyed Western Corridor alignment."
+  },
+  {
+    "id": "wp-manso",
+    "name": "Manso",
+    "chainageKm": 28.047,
+    "chainageLabel": "KM 28+047",
+    "lat": 5.081393,
+    "lng": -1.822115,
+    "description": "From KMZ station 'Manso' on surveyed Western Corridor alignment."
+  },
+  {
+    "id": "wp-amantin",
+    "name": "Amantin",
+    "chainageKm": 33.938,
+    "chainageLabel": "KM 33+938",
+    "lat": 5.111275,
+    "lng": -1.856626,
+    "description": "From KMZ station 'Amantin' on surveyed Western Corridor alignment."
+  },
+  {
+    "id": "wp-benso",
+    "name": "Benso",
+    "chainageKm": 39.59,
+    "chainageLabel": "KM 39+590",
+    "lat": 5.143191,
+    "lng": -1.881349,
+    "description": "From KMZ station 'Benso' on surveyed Western Corridor alignment."
+  },
+  {
+    "id": "wp-esuaso",
+    "name": "Esuaso",
+    "chainageKm": 48.331,
+    "chainageLabel": "KM 48+331",
+    "lat": 5.198024,
+    "lng": -1.936534,
+    "description": "From KMZ station 'Esuaso' on surveyed Western Corridor alignment."
+  },
+  {
+    "id": "wp-bonsawire",
+    "name": "Bonsawire",
+    "chainageKm": 53.67,
+    "chainageLabel": "KM 53+670",
+    "lat": 5.235531,
+    "lng": -1.959666,
+    "description": "From KMZ station 'Bonsawire' on surveyed Western Corridor alignment."
+  },
+  {
+    "id": "wp-nsuta",
+    "name": "Nsuta",
+    "chainageKm": 60.343,
+    "chainageLabel": "KM 60+343",
+    "lat": 5.275772,
+    "lng": -1.977176,
+    "description": "From KMZ station 'Nsuta' on surveyed Western Corridor alignment."
+  },
+  {
+    "id": "wp-tarkwa",
+    "name": "Tarkwa",
+    "chainageKm": 64.41,
+    "chainageLabel": "KM 64+410",
+    "lat": 5.316741,
+    "lng": -1.975212,
+    "description": "From KMZ station 'Tarkwa' on surveyed Western Corridor alignment."
+  },
+  {
+    "id": "wp-bompieso",
+    "name": "Bompieso",
+    "chainageKm": 79.755,
+    "chainageLabel": "KM 79+755",
+    "lat": 5.41992,
+    "lng": -1.932538,
+    "description": "From KMZ station 'Bompieso' on surveyed Western Corridor alignment."
+  },
+  {
+    "id": "wp-huni-valley",
+    "name": "Huni Valley",
+    "chainageKm": 84.558,
+    "chainageLabel": "KM 84+558",
+    "lat": 5.459574,
+    "lng": -1.913854,
+    "description": "From KMZ station 'Huni Valley' on surveyed Western Corridor alignment."
+  },
+  {
+    "id": "wp-kuranti",
+    "name": "Kuranti",
+    "chainageKm": 92.23,
+    "chainageLabel": "KM 92+230",
+    "lat": 5.525818,
+    "lng": -1.921236,
+    "description": "From KMZ station 'Kuranti' on surveyed Western Corridor alignment."
+  },
+  {
+    "id": "wp-insu",
+    "name": "Insu",
+    "chainageKm": 100.379,
+    "chainageLabel": "KM 100+379",
+    "lat": 5.591663,
+    "lng": -1.934114,
+    "description": "From KMZ station 'Insu' on surveyed Western Corridor alignment."
+  },
+  {
+    "id": "wp-gyimakrom",
+    "name": "Gyimakrom",
+    "chainageKm": 111.248,
+    "chainageLabel": "KM 111+248",
+    "lat": 5.664558,
+    "lng": -1.889038,
+    "description": "From KMZ station 'Gyimakrom' on surveyed Western Corridor alignment."
+  },
+  {
+    "id": "wp-opon-valley",
+    "name": "Opon Valley",
+    "chainageKm": 116.837,
+    "chainageLabel": "KM 116+837",
+    "lat": 5.695164,
+    "lng": -1.849193,
+    "description": "From KMZ station 'Opon Valley' on surveyed Western Corridor alignment."
+  },
+  {
+    "id": "wp-twifu-kyebi",
+    "name": "Twifu Kyebi",
+    "chainageKm": 127.151,
+    "chainageLabel": "KM 127+151",
+    "lat": 5.763332,
+    "lng": -1.79046,
+    "description": "From KMZ station 'Twifu Kyebi' on surveyed Western Corridor alignment."
+  },
+  {
+    "id": "wp-imbraim",
+    "name": "Imbraim",
+    "chainageKm": 133.961,
+    "chainageLabel": "KM 133+961",
+    "lat": 5.809544,
+    "lng": -1.765096,
+    "description": "From KMZ station 'Imbraim' on surveyed Western Corridor alignment."
+  },
+  {
+    "id": "wp-buabim",
+    "name": "Buabim",
+    "chainageKm": 143.305,
+    "chainageLabel": "KM 143+305",
+    "lat": 5.875847,
+    "lng": -1.759308,
+    "description": "From KMZ station 'Buabim' on surveyed Western Corridor alignment."
+  },
+  {
+    "id": "wp-mpeasem",
+    "name": "Mpeasem",
+    "chainageKm": 149.325,
+    "chainageLabel": "KM 149+325",
+    "lat": 5.919353,
+    "lng": -1.769123,
+    "description": "From KMZ station 'Mpeasem' on surveyed Western Corridor alignment."
+  },
+  {
+    "id": "wp-dukwa",
+    "name": "Dunkwa-on-Offin",
+    "chainageKm": 157.505,
+    "chainageLabel": "KM 157+505",
+    "lat": 5.966918,
+    "lng": -1.776087,
+    "description": "From KMZ station 'Dukwa' on surveyed Western Corridor alignment."
+  },
+  {
+    "id": "wp-awaso",
+    "name": "Awaso",
+    "chainageKm": 228.844,
+    "chainageLabel": "KM 228+844",
+    "lat": 6.226035,
+    "lng": -2.263793,
+    "description": "From KMZ station 'Awaso' on surveyed Western Corridor alignment."
+  },
+  {
+    "id": "wp-nyinahin",
+    "name": "Nyinahin",
+    "chainageKm": 289.327,
+    "chainageLabel": "KM 289+327",
+    "lat": 6.597027,
+    "lng": -2.119273,
+    "description": "From KMZ station 'Nyinahin' on surveyed Western Corridor alignment."
+  }
+]

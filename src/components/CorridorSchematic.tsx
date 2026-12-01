@@ -15,13 +15,13 @@ export function CorridorSchematic({ compact = false }: { compact?: boolean }) {
           <div>
             <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-emerald-800">
               <MapIcon className="h-3.5 w-3.5" />
-              Official schematic
+              KMZ + schematic
             </div>
             <h3 className="mt-0.5 text-sm font-bold tracking-tight text-slate-900">
               Western Corridor · Takoradi → Nyinahin
             </h3>
             <p className="mt-0.5 text-xs text-slate-500">
-              {CORRIDOR_TOTAL_KM} km mainline · GRDA corridor map
+              {CORRIDOR_TOTAL_KM} km surveyed KMZ centerline · field map uses live alignment
             </p>
           </div>
           <button

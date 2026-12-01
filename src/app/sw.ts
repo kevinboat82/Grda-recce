@@ -31,6 +31,19 @@ const serwist = new Serwist({
         ],
       }),
     },
+    {
+      matcher: ({ sameOrigin, url }) =>
+        sameOrigin && url.pathname.startsWith("/data/"),
+      handler: new CacheFirst({
+        cacheName: "grda-corridor-data-v1",
+        plugins: [
+          new ExpirationPlugin({
+            maxEntries: 32,
+            maxAgeSeconds: 60 * 60 * 24 * 365,
+          }),
+        ],
+      }),
+    },
     ...defaultCache,
   ],
   fallbacks: {

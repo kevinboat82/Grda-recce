@@ -1,5 +1,10 @@
 import Papa from "papaparse";
-import { CORRIDOR_WAYPOINTS, MISSION } from "@/data/corridorData";
+import {
+  CORRIDOR_DATA_FILES,
+  CORRIDOR_LINE,
+  CORRIDOR_WAYPOINTS,
+  MISSION,
+} from "@/data/corridorData";
 import { FIELD_GROUPS, groupLabel } from "@/data/fieldGroups";
 import { buildFullProjectGeoJSON } from "@/lib/geo";
 import { acquisitionColor } from "@/lib/land";
@@ -109,6 +114,24 @@ export function exportQgisLayerPack(
   }
 }
 
+/** Download bundled KMZ / full surveyed GeoJSON for desktop QGIS. */
+export async function exportKmzAndSurveyPack() {
+  const assets: Array<[string, string]> = [
+    [CORRIDOR_DATA_FILES.layers, `GRDA_corridor_layers_${dateStamp()}.geojson`],
+    [CORRIDOR_DATA_FILES.centerline, `GRDA_centerline_${dateStamp()}.geojson`],
+    [CORRIDOR_DATA_FILES.kmzTakoradiNyinahin, "Takoradi-Nyinahin.kmz"],
+    [CORRIDOR_DATA_FILES.kmzWestern, "Railway-Corridor-WesternLine1.kmz"],
+  ];
+
+  for (const [url, filename] of assets) {
+    const res = await fetch(url);
+    if (!res.ok) continue;
+    const blob = await res.blob();
+    downloadBlob(blob, filename);
+    await new Promise((r) => setTimeout(r, 250));
+  }
+}
+
 export function buildWhatsAppSitRep(
   observations: Observation[],
   landParcels: LandParcel[] = []
@@ -176,12 +199,15 @@ export function exportMapSvg(
   const height = 900;
   const pad = 60;
 
+  const lineCoords = CORRIDOR_LINE.geometry.coordinates as [number, number][];
   const allLng = [
+    ...lineCoords.map(([lng]) => lng),
     ...CORRIDOR_WAYPOINTS.map((w) => w.lng),
     ...observations.map((o) => o.lng),
     ...landParcels.flatMap((p) => p.coordinates.map((c) => c.lng)),
   ];
   const allLat = [
+    ...lineCoords.map(([, lat]) => lat),
     ...CORRIDOR_WAYPOINTS.map((w) => w.lat),
     ...observations.map((o) => o.lat),
     ...landParcels.flatMap((p) => p.coordinates.map((c) => c.lat)),
@@ -198,7 +224,7 @@ export function exportMapSvg(
     return { x, y };
   };
 
-  const corridorPts = CORRIDOR_WAYPOINTS.map((w) => project(w.lng, w.lat));
+  const corridorPts = lineCoords.map(([lng, lat]) => project(lng, lat));
   const corridorPath = corridorPts
     .map((p, i) => `${i === 0 ? "M" : "L"} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`)
     .join(" ");

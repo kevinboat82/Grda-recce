@@ -110,7 +110,8 @@ export function landParcelsToFeatures(parcels: LandParcel[]): GeoJSON.Feature[] 
 /** Full multi-layer GeoJSON for QGIS / ArcGIS (filter by `layer` property). */
 export function buildFullProjectGeoJSON(
   observations: Observation[],
-  landParcels: LandParcel[]
+  landParcels: LandParcel[],
+  extraFeatures: GeoJSON.Feature[] = []
 ): GeoJSON.FeatureCollection {
   return {
     type: "FeatureCollection",
@@ -164,6 +165,7 @@ export function buildFullProjectGeoJSON(
         },
       })),
       ...landParcelsToFeatures(landParcels),
+      ...extraFeatures,
     ],
   };
 }

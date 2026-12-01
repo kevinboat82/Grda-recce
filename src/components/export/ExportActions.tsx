@@ -17,6 +17,7 @@ import { db } from "@/lib/db";
 import {
   buildWhatsAppSitRep,
   exportFullProjectGeoJson,
+  exportKmzAndSurveyPack,
   exportLandParcelsCsv,
   exportMapSvg,
   exportObservationsCsv,
@@ -115,6 +116,18 @@ export function ExportActions() {
         >
           <FileJson className="h-5 w-5" />
           QGIS layer pack (4 files)
+        </Button>
+        <Button
+          size="lg"
+          variant="secondary"
+          onClick={async () => {
+            flash("Downloading KMZ + surveyed GeoJSON…");
+            await exportKmzAndSurveyPack();
+            flash("KMZ + surveyed layers ready for QGIS.");
+          }}
+        >
+          <FileJson className="h-5 w-5" />
+          Download original KMZ files
         </Button>
         <Button
           size="lg"

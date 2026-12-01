@@ -10,25 +10,26 @@ import {
   Popup,
 } from "react-leaflet";
 import { useLiveQuery } from "dexie-react-hooks";
-import { CORRIDOR_WAYPOINTS } from "@/data/corridorData";
+import { CORRIDOR_LINE, CORRIDOR_WAYPOINTS } from "@/data/corridorData";
 import { db } from "@/lib/db";
 import { corridorBoundingBox } from "@/lib/geo";
+import { useCorridorLayers } from "@/lib/hooks/useCorridorLayers";
+import { KmzLayerOverlay } from "@/components/map/KmzLayerOverlay";
 import { acquisitionColor } from "@/lib/land";
 import { severityColor } from "@/lib/utils";
 import type { Severity } from "@/types";
 import "leaflet/dist/leaflet.css";
 
-function FitBounds() {
-  // Imported lazily via parent; fit on mount through whenCreated
-  return null;
-}
-
 export function MapExportView() {
   const observations = useLiveQuery(() => db.observations.toArray(), []) ?? [];
   const landParcels = useLiveQuery(() => db.landParcels.toArray(), []) ?? [];
+  const { layers } = useCorridorLayers();
 
-  const linePositions = useMemo(
-    () => CORRIDOR_WAYPOINTS.map((wp) => [wp.lat, wp.lng] as [number, number]),
+  const fallbackLine = useMemo(
+    () =>
+      (CORRIDOR_LINE.geometry.coordinates as [number, number][]).map(
+        ([lng, lat]) => [lat, lng] as [number, number]
+      ),
     []
   );
 
@@ -39,8 +40,8 @@ export function MapExportView() {
       <div className="border-b border-slate-100 px-4 py-3">
         <h3 className="text-sm font-bold tracking-tight">Annotated corridor map</h3>
         <p className="text-xs text-slate-500">
-          {observations.length} observations · {landParcels.length} land areas ·
-          print this page to PDF
+          KMZ alignment · {observations.length} observations ·{" "}
+          {landParcels.length} land areas · print this page to PDF
         </p>
       </div>
       <div className="h-[55vh] min-h-[360px] w-full print:h-[70vh]">
@@ -56,14 +57,29 @@ export function MapExportView() {
             url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
             maxZoom={19}
           />
-          <FitBounds />
-          <Polyline
-            positions={linePositions}
-            pathOptions={{ color: "#F8FAFC", weight: 5, opacity: 0.95 }}
-          />
-          <Polyline
-            positions={linePositions}
-            pathOptions={{ color: "#0F172A", weight: 2.5, opacity: 1 }}
+
+          {!layers && (
+            <>
+              <Polyline
+                positions={fallbackLine}
+                pathOptions={{ color: "#F8FAFC", weight: 5, opacity: 0.95 }}
+              />
+              <Polyline
+                positions={fallbackLine}
+                pathOptions={{ color: "#0F172A", weight: 2.5, opacity: 1 }}
+              />
+            </>
+          )}
+
+          <KmzLayerOverlay
+            layers={layers}
+            visibility={{
+              showRow: true,
+              showBuffer: true,
+              showDesign: false,
+              showBranches: false,
+              showChainageLabels: false,
+            }}
           />
 
           {landParcels.map((parcel) => {
@@ -167,12 +183,12 @@ export function MapExportView() {
           Low / Acquired
         </p>
         <p>
-          <span className="mr-2 inline-block h-2.5 w-2.5 rounded-full bg-red-600" />
-          Not acquired ·{" "}
-          <span className="mr-2 inline-block h-2.5 w-2.5 rounded-full bg-blue-600" />
-          Negotiation ·{" "}
+          <span className="mr-2 inline-block h-2.5 w-2.5 rounded-full bg-amber-500" />
+          ROW ·{" "}
+          <span className="mr-2 inline-block h-2.5 w-2.5 rounded-full bg-sky-500" />
+          30 m buffer ·{" "}
           <span className="mr-2 inline-block h-2.5 w-2.5 rounded-full bg-slate-900" />
-          Corridor KM
+          KMZ stations
         </p>
       </div>
     </div>
